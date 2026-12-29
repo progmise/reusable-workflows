@@ -133,9 +133,11 @@ components:
   `vercel-secrets-template`): `sec-ci`/`sec-release`/`sec-deploy` — mismo
   shape que CM pero el repo solo **declara** nombres
   (`secrets/<env>/secrets-<env>.y*ml`); los valores viven en el credential
-  store (claves `NAME__ENV`, cargados desde la vista Seguridad del
-  dashboard con gate por rol) y el deploy los resuelve y upsert como
-  `sensitive` env vars. Misma mecánica de binding/`needs`/`project`.
+  store (mapas `<APP>__<ENV>` con `{NAME: valor}` entries — el
+  `application:` del yaml elige el aplicativo — cargados desde la vista
+  Seguridad del dashboard con gate por rol) y el deploy los resuelve y
+  upsert como `sensitive` env vars. Misma mecánica de
+  binding/`needs`/`project`.
 
 ### Notas de implementación
 
