@@ -60,9 +60,10 @@ every consumer's CI. Consumer `.github/` dirs intentionally hold only thin
   files under `config/<env>/`, env-var key rules, parity across envs, no
   secret-looking keys),
   `sec-config.py` (`validate`/`names`/`env` for Secrets repos —
-  `secrets/<env>/secrets-<env>.yaml` declares names only; `env` resolves
-  each name to `<NAME>__<ENV>` in the credential store and fails on any
-  missing value),
+  `secrets/<env>/secrets-<env>.yaml` declares the configured component
+  (`application:`) plus names only; `env` resolves the names against the
+  applicativo's `<APP>__<ENV>` map in the credential store and fails on
+  any missing entry),
   `vercel-env-sync.py` (upserts stdin `KEY=value` pairs as env vars on a
   Vercel project — `POST /v10/projects/{project}/env?upsert=true`; optional
   3rd arg is the var type, `plain` default / `sensitive` for secrets),

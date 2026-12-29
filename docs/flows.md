@@ -239,9 +239,10 @@ flowchart TD
 ## Secrets pipelines (`*-secrets` repos — secret env vars, no code)
 
 Secrets repos declare secret **names only**:
-`secrets/<env>/secrets-<env>.y*ml` lists them — values live in
-the platform credential store (`<NAME>__<ENV>` keys) and are loaded through
-the dashboard's Seguridad view. Deploying a version resolves each declared
+`secrets/<env>/secrets-<env>.y*ml` carries `application:` (the component
+being configured) plus the name list — values live in the platform
+credential store under the applicativo's `<APP>__<ENV>` key as a
+`{NAME: value}` map, loaded through the dashboard's Seguridad view. Deploying a version resolves each declared
 name to its stored value and upserts it as a `sensitive` env var on the
 *target app's* Vercel project. Values never appear in logs or summaries.
 
