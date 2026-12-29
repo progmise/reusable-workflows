@@ -4,7 +4,8 @@ name: Secrets Deploy
 # thin deploy.yml (workflow_dispatch, or by the app-model
 # orchestrator). Reads secrets/<environment>/secrets-<environment>.y*ml at
 # the release tag, resolves each declared name to its value from the
-# platform credential store (Supabase Vault — `NAME__ENV` keys), and upserts
+# platform credential store (Supabase Vault — the applicativo's
+# `<APP>__<ENV>` {NAME: value} map), and upserts
 # each one as a `sensitive` env var on the target Vercel project (the
 # manifest infra's properties.project, passed by the orchestrator).
 #
