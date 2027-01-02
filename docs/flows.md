@@ -62,8 +62,8 @@ flowchart LR
     M_PUSH --> RW_ORE
     M_DEP --> RW_ODE
     RW_ODE -. "dispatches deploy.yml<br/>per component repo + ci_id" .-> A_DEP
-    RW_ODE -. "type: configmap →<br/>+ project input" .-> C_DEP
-    RW_ODE -. "type: secrets →<br/>+ project input" .-> S_DEP
+    RW_ODE -. "*-cm → configmap<br/>+ project input" .-> C_DEP
+    RW_ODE -. "*-secrets → secrets<br/>+ project input" .-> S_DEP
     DASH["ensemble-web UI"]
     DASH -. "API dispatch: version+env+release_no<br/>(pro requires RLSE…)" .-> M_DEP
 ```
@@ -299,8 +299,8 @@ flowchart TD
 `topo-deploy.py deploy` checks out `manifest.yml` at the release tag,
 Kahn-sorts components into levels, runs `gh workflow run deploy.yml` on each
 component repo (`ORCHESTRATOR_TOKEN`, needs `actions:write`) and polls each
-run to conclusion before starting the next level. Components with
-`type: configmap` or `type: secrets` additionally receive
+run to conclusion before starting the next level. Components whose repo ends in
+`-cm`/`-secrets` additionally receive
 `project=<properties.project of the bound infra>` and are validated
 without the Docker Hub image check.
 

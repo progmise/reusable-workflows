@@ -26,7 +26,6 @@ Manifest shape (strict):
     - name: loans-api
       repo: progmise/loans-api
       tag: "0.1.0"
-      type: app                  # optional — app (default) | configmap | secrets
       needs: [loans-api-cm]      # deploy-after deps (component names, acyclic)
       infra: [loans-api-pro]     # optional override — ci_ids binding the
                                  # component to infrastructures[].id; when
@@ -41,10 +40,12 @@ Manifest shape (strict):
         - name: pro
           order: 2
 
-  ConfigMap (`type: configmap`) and Secrets (`type: secrets`) components
-  carry no docker image: the tag is validated but the Docker Hub check is
-  skipped. On deploy they are dispatched the infra's `properties.project` as
-  an extra `project` input — the Vercel project whose env vars they upsert.
+  ConfigMap and Secrets components carry no docker image: the tag is
+  validated but the Docker Hub check is skipped — the kind comes from the
+  component repo's own `.github/workflows/deploy.yml` at the tag (which
+  `cm-deploy`/`sec-deploy`/`app-deploy` reusable it calls). On deploy they
+  are dispatched the infra's `properties.project` as an extra `project`
+  input — the Vercel project whose env vars they upsert.
 """
 import json
 import os
@@ -254,6 +255,26 @@ def fetch_targets(repo, token, ref=None):
     return ids
 
 
+_KINDS = {}
+
+
+def kind_of(c, token):
+    """Component kind from which reusable workflow its `deploy.yml` caller
+    invokes at the tag — `cm-deploy` → configmap, `sec-deploy` → secrets,
+    anything else (incl. `app-deploy`) is an app. The caller file is
+    authoritative: the dispatch itself targets `deploy.yml`, and the
+    template kind maps 1:1 to the reusable it calls."""
+    key = (c.get("repo", ""), c.get("tag", ""))
+    if key not in _KINDS:
+        text = (fetch_raw(key[0], ".github/workflows/deploy.yml", token, key[1])
+                or fetch_raw(key[0], ".github/workflows/deploy.yml", token)
+                or "")
+        m = re.search(r"workflows/(cm|sec)-deploy\.yml", text)
+        _KINDS[key] = {"cm": "configmap", "sec": "secrets"}.get(
+            m.group(1) if m else "", "app")
+    return _KINDS[key]
+
+
 def resolve_targets(c, token):
     """Component → bound ci_ids: explicit `infra:` wins; otherwise the
     consumer repo's `.deploy/targets.yml` at its tag (falling back to the
@@ -330,9 +351,6 @@ def validate(manifest):
         for field in ("name", "repo", "tag"):
             if not c.get(field):
                 errors.append(f"{c.get('name','?')}: missing '{field}'")
-        if c.get("type", "app") not in ("app", "configmap", "secrets"):
-            errors.append(f"{c.get('name', '?')}: unknown type '{c['type']}' "
-                          "(app|configmap|secrets)")
         bound = resolve_targets(c, token)
         if not bound:
             errors.append(f"{c.get('name', '?')}: no deploy targets — declare "
@@ -347,7 +365,7 @@ def validate(manifest):
         if code != 200:
             errors.append(f"{repo}: tag '{tag}' not found (HTTP {code})")
         who = os.environ.get("DOCKER_USERNAME")
-        if who and c.get("type", "app") == "app":  # configmap/secrets ship no image
+        if who and kind_of(c, token) == "app":  # configmap/secrets ship no image
             _, code = get(
                 f"https://hub.docker.com/v2/repositories/{who}/{repo.split('/')[-1]}"
                 f"/tags/{tag}")
@@ -404,7 +422,7 @@ def deploy(manifest, env):
                 args = ["workflow", "run", "deploy.yml", "-R", c["repo"],
                         "-f", f"version={c['tag']}", "-f", f"environment={env}",
                         "-f", f"ci_id={ci_id}"]
-                if c.get("type", "app") in ("configmap", "secrets"):
+                if kind_of(c, token) in ("configmap", "secrets"):
                     # CM/secrets repos take `project` — the infra's Vercel project.
                     props = infra_by_id[ci_id][1].get("properties", {})
                     args += ["-f", f"project={props.get('project', '')}"]
