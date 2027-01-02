@@ -398,6 +398,17 @@ def latest_run(repo, since):
     return None
 
 
+def progress(line):
+    """One live line in the step summary — appended as each component is
+    dispatched/concluded, so the run page shows the deploy advancing level
+    by level."""
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as f:
+            f.write(line + "\n")
+    print(line)
+
+
 def deploy(manifest, env):
     envs = manifest["environments"]
     if envs and env not in {e.get("name") for e in envs}:
@@ -407,15 +418,16 @@ def deploy(manifest, env):
     ts = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     token = os.environ.get("GH_TOKEN")
     results = {}
-    for i, level in enumerate(topo_levels(manifest["components"]), 1):
-        print(f"--- level {i}: {[c['name'] for c in level]}")
+    levels = topo_levels(manifest["components"])
+    progress(f"### Deploy {manifest['version']} → `{env}`\n")
+    for i, level in enumerate(levels, 1):
+        progress(f"**level {i}** — " + ", ".join(f"`{c['name']}`" for c in level))
         for c in level:
             bound = resolve_targets(c, token)
             targets = [x for x in bound
                        if infra_by_id.get(x, (None,))[0] == env]
             if not targets:
-                print(f"{c['name']}: no infrastructure binding for env "
-                      f"'{env}' — skipped")
+                progress(f"- ⏭️ `{c['name']}:{c['tag']}` — no binding for '{env}'")
                 results[c["name"]] = "skipped (no binding)"
                 continue
             for ci_id in targets:
@@ -427,7 +439,7 @@ def deploy(manifest, env):
                     props = infra_by_id[ci_id][1].get("properties", {})
                     args += ["-f", f"project={props.get('project', '')}"]
                 gh(*args)
-                print(f"dispatched {c['repo']}@{c['tag']} → {env} ({ci_id})")
+                progress(f"- 🔄 `{c['name']}:{c['tag']}` dispatched → {ci_id}")
         for c in level:  # poll every dispatched component to conclusion
             if results.get(c["name"]) == "skipped (no binding)":
                 continue
@@ -439,7 +451,10 @@ def deploy(manifest, env):
                 time.sleep(10)
             ok = run and run["conclusion"] == "success"
             results[c["name"]] = run["html_url"] if run else "not found"
-            print(f"{c['name']}: {run and run['conclusion'] or 'timeout'}")
+            icon = "✅" if ok else "❌"
+            progress(f"  {icon} `{c['name']}` "
+                     f"{run and run['conclusion'] or 'timeout'}"
+                     + (f" — {run['html_url']}" if run else ""))
             if not ok:
                 return results, False, "deploy run failed"
     return results, True, ""
@@ -473,11 +488,6 @@ def main():
         results, ok, reason = deploy(manifest, env)
         if reason:
             print(f"::error::{reason}")
-        summary = os.environ.get("GITHUB_STEP_SUMMARY")
-        if summary:
-            open(summary, "a").write(
-                f"### Deploy {manifest['version']} → `{env}`\n\n"
-                + "\n".join(f"- {n}: {u}" for n, u in results.items()) + "\n")
         sys.exit(0 if ok else 1)
     elif cmd == "version":
         print(manifest["version"])
