@@ -204,14 +204,15 @@ exists in every environment file.
 
 ```mermaid
 flowchart TD
-    S[Setup] --> V["Validate (version.txt + config)"]
+    S[Setup] --> V["Validate (version input + config)"]
     V --> R[Release]
     R --> T[Tracing]
     T --> SUM[Summary]
 ```
 
-Version lives in `version.txt` (`validate-release.py --kind cm` — semver,
-tag/release doesn't exist, monotonic). Creates the tag + GitHub Release.
+Version comes from the dispatch input (`validate-release.py --kind cm
+--version` — semver, tag/release doesn't exist, monotonic). Creates the
+tag + GitHub Release.
 Never deploys.
 
 ### `cm-deploy.yml` — manual dispatch or orchestrator
@@ -261,8 +262,8 @@ rejected, and the same names exist in every environment file.
 
 ### `sec-release.yml` — manual dispatch
 
-Same as `cm-release`: `version.txt` validation (`validate-release.py
---kind cm`) + declaration validation → tag + GitHub Release. Never deploys.
+Same as `cm-release`: dispatch `version` validation (`validate-release.py
+--kind cm --version`) + declaration validation → tag + GitHub Release. Never deploys.
 
 ### `sec-deploy.yml` — manual dispatch or orchestrator
 

@@ -21,7 +21,8 @@ every consumer's CI. Consumer `.github/` dirs intentionally hold only thin
     tag/Release — **never deploys**), `app-deploy.yml` (manual deploy of a
     tag to one env, validated against `DEPLOY_ENVIRONMENTS`)
   - configmaps (`*-cm` repos — env vars, no code): `cm-ci.yml` (config
-    validation), `cm-release.yml` (tag + Release from `version.txt`),
+    validation), `cm-release.yml` (tag + Release from the dispatch `version`
+    input),
     `cm-deploy.yml` (upsert env vars into the target Vercel project via
     `vercel-env-sync.py`; takes `version`, `environment`, `ci_id`, `project`
     — `project` comes from the manifest infra's `properties.project`)
@@ -55,7 +56,8 @@ every consumer's CI. Consumer `.github/` dirs intentionally hold only thin
   `junit-summary.py` (failed-tests section, called by ci-summary),
   `validate-release.py` (release version validation: semver, SNAPSHOT,
   tag/published-exists, monotonic vs latest release; `--kind api` skips the
-  Central checks for API repos, `--kind cm` reads `version.txt`),
+  Central checks for API repos, `--version X.Y.Z` overrides the
+  manifest read for manifest-less repos),
   `cm-config.py` (`validate`/`env` for ConfigMap repos — flat `KEY: value`
   files under `config/<env>/`, env-var key rules, parity across envs, no
   secret-looking keys),

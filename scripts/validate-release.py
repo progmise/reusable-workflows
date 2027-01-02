@@ -44,6 +44,9 @@ def pom_text(root: ET.Element, tag: str) -> str:
 
 
 def read_version() -> str:
+    if "--version" in sys.argv:  # explicit dispatch input (manifest-less repos)
+        return sys.argv[sys.argv.index("--version") + 1]
+
     root = pom()
 
     if root is not None:
