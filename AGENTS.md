@@ -71,10 +71,11 @@ every consumer's CI. Consumer `.github/` dirs intentionally hold only thin
   mode fails on semver-violating bumps — used by release.yml),
   `topo-deploy.py` (`validate`/`plan`/`deploy`/`version`/`envs` for the app-model repos — strict
   stdlib parser for the OAM file: `version` + `environments` (with nested
-  `infrastructures`) + `components` (optional `type`: `app` default,
-  `configmap` or `secrets` — the latter two skip the Docker Hub check and
-  get the bound infra's `properties.project` as a `project` input on
-  dispatch); Kahn topo levels,
+  `infrastructures`) + `components` — the component kind is read from its
+  own `deploy.yml` caller at the tag (`cm-deploy` → configmap,
+  `sec-deploy` → secrets; both skip the Docker Hub check and get the bound
+  infra's `properties.project` as a `project` input on dispatch);
+  Kahn topo levels,
   mermaid, `gh workflow run` dispatch + conclusion polling). Each
   component's deploy targets are the ci_ids declared in its own repo's
   `.deploy/cd/{env}/cd.yml` (per-environment folders, read at the deploy
