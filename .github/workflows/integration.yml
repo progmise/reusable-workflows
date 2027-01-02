@@ -17,6 +17,7 @@ jobs:
     name: Snapshot
     needs: ci
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Snapshot availability
         run: |
