@@ -20,12 +20,10 @@ flowchart LR
     end
     subgraph CM["ConfigMap repos (*-cm — env vars, no code)"]
         C_PR["PR → main<br/><code>ci.yml</code> caller"]
-        C_REL["dispatch<br/><code>release.yml</code> caller"]
         C_DEP["dispatch<br/><code>deploy.yml</code> caller"]
     end
     subgraph SEC["Secrets repos (*-secrets — secret env vars, no code)"]
         S_PR["PR → main<br/><code>ci.yml</code> caller"]
-        S_REL["dispatch<br/><code>release.yml</code> caller"]
         S_DEP["dispatch<br/><code>deploy.yml</code> caller"]
     end
     subgraph RW["reusable-workflows @v1"]
@@ -37,10 +35,8 @@ flowchart LR
         RW_IN[integration.yml]
         RW_RE[release.yml]
         RW_CCI[cm-ci.yml]
-        RW_CRE[cm-release.yml]
         RW_CDE[cm-deploy.yml]
         RW_SCI[sec-ci.yml]
-        RW_SRE[sec-release.yml]
         RW_SDE[sec-deploy.yml]
     end
     A_PR --> RW_ACI
@@ -51,10 +47,8 @@ flowchart LR
     L_PUSH --> RW_IN
     L_REL --> RW_RE
     C_PR --> RW_CCI
-    C_REL --> RW_CRE
     C_DEP --> RW_CDE
     S_PR --> RW_SCI
-    S_REL --> RW_SRE
     S_DEP --> RW_SDE
     subgraph MAN["<app>-app-model repos"]
         M_PR["PR → main<br/><code>ci.yml</code> caller"]
@@ -200,20 +194,11 @@ Validation is the whole pipeline: every env file parses as flat
 (`*_PASSWORD`/`*_SECRET`/`*_TOKEN`/`PRIVATE_KEY`), and the same key set
 exists in every environment file.
 
-### `cm-release.yml` — manual dispatch
+### Releases — created on GitHub (no workflow)
 
-```mermaid
-flowchart TD
-    S[Setup] --> V["Validate (version input + config)"]
-    V --> R[Release]
-    R --> T[Tracing]
-    T --> SUM[Summary]
-```
-
-Version comes from the dispatch input (`validate-release.py --kind cm
---version` — semver, tag/release doesn't exist, monotonic). Creates the
-tag + GitHub Release.
-Never deploys.
+Tag + GitHub Release are created directly in the repo's Releases page —
+CI only runs on PRs (`cm-ci`/`sec-ci`). The OAM component `version:` must
+match the tag; deploys dispatch `deploy.yml` with that version.
 
 ### `cm-deploy.yml` — manual dispatch or orchestrator
 
@@ -259,11 +244,6 @@ flowchart TD
 Same gate shape as `cm-ci`: every env file parses as a `secrets:` list of
 `- name: NAME`, names are env-var style, any `value:`/`key:` entry is
 rejected, and the same names exist in every environment file.
-
-### `sec-release.yml` — manual dispatch
-
-Same as `cm-release`: dispatch `version` validation (`validate-release.py
---kind cm --version`) + declaration validation → tag + GitHub Release. Never deploys.
 
 ### `sec-deploy.yml` — manual dispatch or orchestrator
 

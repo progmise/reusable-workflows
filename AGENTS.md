@@ -21,13 +21,11 @@ every consumer's CI. Consumer `.github/` dirs intentionally hold only thin
     tag/Release — **never deploys**), `app-deploy.yml` (manual deploy of a
     tag to one env, validated against `DEPLOY_ENVIRONMENTS`)
   - configmaps (`*-cm` repos — env vars, no code): `cm-ci.yml` (config
-    validation), `cm-release.yml` (tag + Release from the dispatch `version`
-    input),
-    `cm-deploy.yml` (upsert env vars into the target Vercel project via
+    validation) and `cm-deploy.yml` (upsert env vars into the target Vercel project via
     `vercel-env-sync.py`; takes `version`, `environment`, `ci_id`, `project`
     — `project` comes from the manifest infra's `properties.project`)
   - secrets (`*-secrets` repos — secret env vars, no code): `sec-ci.yml` /
-    `sec-release.yml` / `sec-deploy.yml` — same shape as `cm-*`, but the
+    `sec-deploy.yml` — same shape as `cm-*`, but the
     repo only **declares** secret names under `secrets/<env>/`; deploy
     resolves each name to its value from the credential store
     (`SUPABASE_URL` var + `SUPABASE_SERVICE_ROLE_KEY` secret) and upserts
