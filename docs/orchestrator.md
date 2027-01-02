@@ -94,7 +94,6 @@ components:
   - name: loans-api-cm
     repo: progmise/loans-api-cm
     version: 0.1.0        # tag/imagen a desplegar (rollback_version opcional)
-    type: configmap       # default: app — CM despacha con `project` y sin docker check
     needs: []
   - name: loans-api
     repo: progmise/loans-api
@@ -123,13 +122,13 @@ components:
   `app-deploy.yml` en cada repo (`gh workflow run` con PAT/token) → poll hasta
   conclusión → Summary con diagrama + resultados.
 - Callers thin en `<app>-app-model/.github/workflows/`.
-- ConfigMap components (`type: configmap`, repos `*-cm` generados desde
+- ConfigMap components (repos generados desde
   `vercel-configmap-template`): `cm-ci`/`cm-deploy` — el
   repositorios
   de env-vars por ambiente. Despliegan upserting env
   vars en el proyecto Vercel del app (`infra properties.project`), y el app
   los declara en `needs:` para que el config aterrice antes del deploy.
-- Secrets components (`type: secrets`, repos `*-secrets` generados desde
+- Secrets components (repos generados desde
   `vercel-secrets-template`): `sec-ci`/`sec-deploy` — mismo
   shape que CM pero el repo solo **declara** nombres
   (`secrets/<env>/secrets-<env>.y*ml`); los valores viven en el credential
