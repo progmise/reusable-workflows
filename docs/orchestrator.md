@@ -124,13 +124,13 @@ components:
   conclusión → Summary con diagrama + resultados.
 - Callers thin en `<app>-app-model/.github/workflows/`.
 - ConfigMap components (`type: configmap`, repos `*-cm` generados desde
-  `vercel-configmap-template`): `cm-ci`/`cm-release`/`cm-deploy` — el
+  `vercel-configmap-template`): `cm-ci`/`cm-deploy` — el
   repositorios
   de env-vars por ambiente. Despliegan upserting env
   vars en el proyecto Vercel del app (`infra properties.project`), y el app
   los declara en `needs:` para que el config aterrice antes del deploy.
 - Secrets components (`type: secrets`, repos `*-secrets` generados desde
-  `vercel-secrets-template`): `sec-ci`/`sec-release`/`sec-deploy` — mismo
+  `vercel-secrets-template`): `sec-ci`/`sec-deploy` — mismo
   shape que CM pero el repo solo **declara** nombres
   (`secrets/<env>/secrets-<env>.y*ml`); los valores viven en el credential
   store (mapas `<APP>__<ENV>` con `{NAME: valor}` entries — el
