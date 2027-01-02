@@ -9,6 +9,11 @@ name: Secrets Release
 
 on:
   workflow_call:
+    inputs:
+      version:
+        description: Release version (semver X.Y.Z — creates the tag + GitHub Release)
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -46,7 +51,7 @@ jobs:
         id: version
         run: |
           curl -sfL https://raw.githubusercontent.com/progmise/reusable-workflows/v1/scripts/validate-release.py \
-            -o validate-release.py && python3 validate-release.py --kind cm
+            -o validate-release.py && python3 validate-release.py --kind cm --version "${{ inputs.version }}"
 
       - name: Validate secrets declarations
         run: |
