@@ -19,6 +19,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
@@ -36,6 +37,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
@@ -60,6 +62,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Download image artifact
         uses: actions/download-artifact@v4
@@ -102,6 +105,7 @@ jobs:
     permissions:
       contents: write
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -117,6 +121,7 @@ jobs:
   tracing:
     name: Tracing
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     if: always()
     needs: [setup, validate, ci, publish-image, release]
     permissions:
@@ -134,14 +139,17 @@ jobs:
           path: dl
 
       - name: Fetch telemetry script
+        continue-on-error: true
         run: curl -sfL https://raw.githubusercontent.com/progmise/reusable-workflows/v1/scripts/emit-telemetry.py -o emit-telemetry.py
 
       - name: Emit run telemetry (OTLP/HTTP)
+        continue-on-error: true
         run: python3 emit-telemetry.py
 
   summary:
     name: Summary
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     if: always()
     needs: [setup, validate, ci, publish-image, release, tracing]
     steps:
